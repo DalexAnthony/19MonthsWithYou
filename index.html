@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Para ti 💐</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💐</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Canvas 3D ASCII por celdas -->
+  <canvas id="canvas-ramo"></canvas>
+
+  <!-- Pantalla de inicio -->
+  <div id="pantalla-inicio">
+    <div class="splash-texto">toca para empezar</div>
+  </div>
+
+  <!-- Botón de música: solo silencia / reactiva el sonido -->
+  <button id="btn-audio" class="btn-musica" type="button" title="Silenciar música" aria-label="Silenciar música" aria-pressed="false">
+    <svg class="icono-sonido" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
+      <path class="onda onda-1" d="M16 9a5 5 0 0 1 0 6"/>
+      <path class="onda onda-2" d="M19.364 18.364a9 9 0 0 0 0-12.728"/>
+    </svg>
+    <svg class="icono-silencio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
+      <line x1="22" x2="16" y1="9" y2="15"/>
+      <line x1="16" x2="22" y1="9" y2="15"/>
+    </svg>
+  </button>
+
+  <!-- Notita al tocar una flor -->
+  <div id="toast-frase" class="toast-frase"></div>
+
+  <!-- Poema sobre el fondo negro en el borde inferior -->
+  <article id="carta-papel" class="carta-papel oculto">
+    <div id="poema-texto" class="poema-texto"></div>
+    <div id="mensaje-final" class="mensaje-final oculto">
+      <div id="final-firma" class="final-firma"></div>
+    </div>
+  </article>
+
+  <!-- Scripts en orden -->
+  <script src="js/config.js"></script>
+  <script src="js/plant.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/animation.js"></script>
+  <script src="js/interaction.js"></script>
+  <script src="js/typewriter.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,385 @@
+/* ==========================================================================
+   styles.css — Carta escrita a mano en papel crema y canvas negro 3D
+   Sin recuadros de vidrio, sin blur, sin neón.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kalam:wght@400&family=Patrick+Hand&family=Rochester&display=swap');
+
+@font-face {
+  font-family: 'CAC Champagne';
+  src: local('CAC Champagne'),
+       local('CACChampagne'),
+       url('../assets/cac_champagne.woff2') format('woff2'),
+       url('../assets/cac_champagne.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --color-fondo: #000000;
+  --papel-crema: #f4ecd8;
+  --papel-borde: #e0d4b8;
+  --tinta: #2c3338;
+  --tinta-suave: #525b63;
+  --fuente-carta: 'CAC Champagne', 'Rochester', 'Great Vibes', cursive;
+  --fuente-molde: 'Patrick Hand', 'Kalam', cursive, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-fondo);
+  font-family: var(--fuente-carta);
+  color: var(--tinta);
+  position: relative;
+}
+
+/* ─── Canvas 3D ─── */
+#canvas-ramo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#canvas-ramo:active {
+  cursor: grabbing;
+}
+
+/* ─── Pantalla Inicial (Toca para empezar) ─── */
+#pantalla-inicio {
+  position: fixed;
+  inset: 0;
+  background-color: #000000;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.6s ease;
+  cursor: pointer;
+  text-align: center;
+  padding: 24px;
+}
+
+#pantalla-inicio.oculto {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-texto {
+  font-family: var(--fuente-carta);
+  font-size: 2.1rem;
+  color: #e6dfd1;
+  letter-spacing: 0.5px;
+  animation: pulsoSuave 2.4s infinite ease-in-out;
+}
+
+/* ─── Botón de Música Discreto (solo silencia / reactiva) ─── */
+.btn-musica {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 50;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--papel-crema);
+  border: 1px solid var(--papel-borde);
+  border-radius: 50%;
+  color: var(--tinta);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-musica:hover {
+  background: #fbf5e8;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.btn-musica:active {
+  background: #ece2cc;
+}
+
+.btn-musica:focus-visible {
+  outline: 2px solid #d8c9a8;
+  outline-offset: 3px;
+}
+
+.btn-musica svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+/* Mostrar un icono u otro según el estado */
+.btn-musica .icono-silencio {
+  display: none;
+}
+
+.btn-musica.silenciado .icono-sonido {
+  display: none;
+}
+
+.btn-musica.silenciado .icono-silencio {
+  display: block;
+}
+
+/* Ondas del icono: laten suavemente mientras suena la música */
+.btn-musica.reproduciendo:not(.silenciado) .onda-1 {
+  animation: latidoOnda 1.9s ease-in-out infinite;
+}
+
+.btn-musica.reproduciendo:not(.silenciado) .onda-2 {
+  animation: latidoOnda 1.9s ease-in-out infinite 0.35s;
+}
+
+/* ─── Contador Discreto Arriba ─── */
+.header-overlay {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  text-align: center;
+  width: 90%;
+  max-width: 500px;
+  pointer-events: none;
+}
+
+.contador-tiempo {
+  font-family: var(--fuente-carta);
+  font-size: 1.45rem;
+  color: #d4cbb8;
+  letter-spacing: 0.3px;
+}
+
+/* ─── Poema a la derecha del ramo, directo sobre fondo negro (sin hoja simulada) ─── */
+.carta-papel {
+  position: absolute;
+  top: 50%;
+  left: 54vw;
+  right: auto;
+  bottom: auto;
+  z-index: 30;
+  width: 38vw;
+  max-width: 480px;
+  min-width: 260px;
+  max-height: 78vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-align: left;
+  transform: translateY(-50%) translateY(14px);
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.carta-papel::-webkit-scrollbar {
+  display: none;
+}
+
+.carta-papel.oculto {
+  display: none;
+}
+
+.carta-papel.visible {
+  opacity: 1;
+  transform: translateY(-50%) translateY(0);
+}
+
+.poema-texto {
+  font-family: var(--fuente-carta);
+  font-size: 1.75rem;
+  line-height: 31px;
+  color: #f0e8d8;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+}
+
+.linea-carta {
+  min-height: 29px;
+}
+
+.linea-carta.separador {
+  min-height: 14px;
+}
+
+/* ─── Firma al pie del poema ─── */
+.mensaje-final {
+  margin-top: 12px;
+  padding-top: 6px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.mensaje-final.oculto {
+  display: none;
+}
+
+.mensaje-final.visible {
+  opacity: 1;
+}
+
+.final-firma {
+  font-family: var(--fuente-carta);
+  font-size: 1.65rem;
+  color: #d6cbb6;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+  text-align: right;
+}
+
+/* ─── Notita adhesiva al tocar una flor ─── */
+.toast-frase {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translate(-50%, -10px) rotate(1deg);
+  z-index: 60;
+  background-color: var(--papel-crema);
+  border: 1px solid var(--papel-borde);
+  color: var(--tinta);
+  padding: 8px 18px;
+  border-radius: 2px;
+  font-family: var(--fuente-carta);
+  font-size: 1.12rem;
+  box-shadow: 2px 5px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  text-align: center;
+  max-width: 86%;
+}
+
+.toast-frase.visible {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(1deg);
+}
+
+/* ─── Animaciones ─── */
+@keyframes pulsoSuave {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes latidoOnda {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* ─── Responsive Móvil / Pantallas <= 900px en vertical ─── */
+@media (max-width: 900px) and (orientation: portrait) {
+  .header-overlay {
+    top: 10px;
+    width: 82%;
+  }
+
+  .contador-tiempo {
+    font-size: 0.95rem;
+  }
+
+  .btn-musica {
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .btn-musica svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .carta-papel {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: 14px;
+    width: calc(100vw - 24px);
+    max-width: 420px;
+    max-height: 40vh;
+    padding: 8px 12px;
+    text-align: center;
+    transform: translateX(-50%) translateY(14px);
+  }
+
+  .carta-papel.visible {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .poema-texto {
+    font-size: 1.25rem;
+    line-height: 26px;
+  }
+
+  .linea-carta {
+    min-height: 26px;
+  }
+
+  .final-firma {
+    font-size: 1.22rem;
+    text-align: center;
+  }
+
+  .toast-frase {
+    top: 46px;
+    font-size: 1.02rem;
+  }
+}
+
+/* ─── Responsive Horizontal / Landscape (usa diseño de escritorio) ─── */
+@media (max-width: 900px) and (orientation: landscape) {
+  .carta-papel {
+    top: 50%;
+    left: 54vw;
+    right: auto;
+    bottom: auto;
+    width: 40vw;
+    min-width: 210px;
+    max-height: 78vh;
+    padding: 8px 12px;
+    transform: translateY(-50%);
+  }
+
+  .carta-papel.visible {
+    transform: translateY(-50%);
+  }
+
+  .poema-texto {
+    font-size: 1.18rem;
+    line-height: 23px;
+  }
+}
+
+/* ─── Accesibilidad ─── */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
