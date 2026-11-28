@@ -23,15 +23,12 @@ Ramo.Main = (function () {
   var pantallaInicio   = null;
   var contenedorFinal  = null;
   var textoFinalFirma  = null;
-  var toastFrase       = null;
-  var toastTimeout     = null;
 
   function iniciar() {
     canvas = document.getElementById('canvas-ramo');
     pantallaInicio   = document.getElementById('pantalla-inicio');
     contenedorFinal  = document.getElementById('mensaje-final');
     textoFinalFirma  = document.getElementById('final-firma');
-    toastFrase       = document.getElementById('toast-frase');
 
     var mql = window.matchMedia('(prefers-reduced-motion: reduce)');
     reduccionMovimiento = mql && mql.matches;
@@ -51,7 +48,7 @@ Ramo.Main = (function () {
     // Calcular Bounding Box para encuadrar con margen >= 12% en cualquier dispositivo
     Ramo.Renderer.calcularBoundingBox(puntos);
 
-    Ramo.Interaction.inicializar(canvas, onFlorTocada);
+    Ramo.Interaction.inicializar(canvas);
 
     Ramo.Typewriter.inicializar(function () {
       mostrarMensajeFinal();
@@ -100,22 +97,6 @@ Ramo.Main = (function () {
     if (Ramo.Renderer && Ramo.Renderer.activarDestelloFinal) {
       Ramo.Renderer.activarDestelloFinal();
     }
-  }
-
-  function onFlorTocada(indiceFlor) {
-    var frases = Ramo.CONFIG.frases;
-    if (!frases || frases.length === 0 || !toastFrase) return;
-
-    var frase = frases[indiceFlor % frases.length];
-    toastFrase.textContent = frase;
-    toastFrase.classList.remove('visible');
-    void toastFrase.offsetWidth;
-    toastFrase.classList.add('visible');
-
-    if (toastTimeout) clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(function () {
-      toastFrase.classList.remove('visible');
-    }, 3600);
   }
 
   function bucle(timestamp) {

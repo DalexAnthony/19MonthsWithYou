@@ -253,33 +253,6 @@ html, body {
   text-align: right;
 }
 
-/* ─── Notita adhesiva al tocar una flor ─── */
-.toast-frase {
-  position: absolute;
-  top: 52px;
-  left: 50%;
-  transform: translate(-50%, -10px) rotate(1deg);
-  z-index: 60;
-  background-color: var(--papel-crema);
-  border: 1px solid var(--papel-borde);
-  color: var(--tinta);
-  padding: 8px 18px;
-  border-radius: 2px;
-  font-family: var(--fuente-carta);
-  font-size: 1.12rem;
-  box-shadow: 2px 5px 14px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  text-align: center;
-  max-width: 86%;
-}
-
-.toast-frase.visible {
-  opacity: 1;
-  transform: translate(-50%, 0) rotate(1deg);
-}
-
 /* ─── Animaciones ─── */
 @keyframes pulsoSuave {
   0%, 100% { opacity: 0.65; }
@@ -343,11 +316,6 @@ html, body {
   .final-firma {
     font-size: 1.22rem;
     text-align: center;
-  }
-
-  .toast-frase {
-    top: 46px;
-    font-size: 1.02rem;
   }
 }
 

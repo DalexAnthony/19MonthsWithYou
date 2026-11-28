@@ -1,6 +1,5 @@
 /**
- * interaction.js — Interacción libre 360° en yaw, pitch limitado con retorno suave
- * y toque en flores para mostrar frase.
+ * interaction.js — Interacción libre 360° en yaw, pitch limitado con retorno suave.
  */
 window.Ramo = window.Ramo || {};
 
@@ -18,23 +17,19 @@ Ramo.Interaction = (function () {
   var rotacionX = pitchReposo;
 
   var arrastrando = false;
-  var inicioX = 0, inicioY = 0;
   var ultimoX = 0, ultimoY = 0;
 
   var velocidadY = 0;
   var velocidadX = 0;
 
   var centrosFlores = [];
-  var callbackFrase = null;
 
   var SENSIBILIDAD = 0.005;
   var FRICCION     = 0.94;
   var INERCIA_MIN  = 0.0002;
-  var TAP_UMBRAL   = 12;
 
-  function inicializar(canvasEl, onFraseTocada) {
+  function inicializar(canvasEl) {
     canvas = canvasEl;
-    callbackFrase = onFraseTocada;
 
     var cfgInt = (Ramo.CONFIG && Ramo.CONFIG.interaccion) || {};
     pitchMin    = (cfgInt.pitchMinDeg    !== undefined ? cfgInt.pitchMinDeg    : -8) * DEG_TO_RAD;
@@ -54,8 +49,6 @@ Ramo.Interaction = (function () {
 
   function onPointerDown(e) {
     arrastrando = true;
-    inicioX = e.clientX;
-    inicioY = e.clientY;
     ultimoX = e.clientX;
     ultimoY = e.clientY;
     velocidadY = 0;
@@ -82,45 +75,9 @@ Ramo.Interaction = (function () {
     ultimoY = e.clientY;
   }
 
-  function onPointerUp(e) {
+  function onPointerUp() {
     if (!arrastrando) return;
     arrastrando = false;
-
-    var dx = Math.abs(e.clientX - inicioX);
-    var dy = Math.abs(e.clientY - inicioY);
-
-    if (dx < TAP_UMBRAL && dy < TAP_UMBRAL) {
-      verificarTapFlor(e.clientX, e.clientY);
-    }
-  }
-
-  function verificarTapFlor(tapX, tapY) {
-    if (!callbackFrase || centrosFlores.length === 0) return;
-
-    var rect = canvas.getBoundingClientRect();
-    var x = tapX - rect.left;
-    var y = tapY - rect.top;
-
-    var umbral = Math.max(36, Math.min(68, window.innerWidth * 0.12));
-    var mejorDist = umbral;
-    var mejorIdx  = -1;
-
-    for (var i = 0; i < centrosFlores.length; i++) {
-      var fc = centrosFlores[i];
-      var ddx = x - fc.sx;
-      var ddy = y - fc.sy;
-      var dist = Math.sqrt(ddx * ddx + ddy * ddy);
-
-      if (dist < mejorDist) {
-        mejorDist = dist;
-        mejorIdx  = i;
-      }
-    }
-
-    if (mejorIdx >= 0) {
-      var florIdx = centrosFlores[mejorIdx].indice !== undefined ? centrosFlores[mejorIdx].indice : mejorIdx;
-      callbackFrase(florIdx, centrosFlores[mejorIdx]);
-    }
   }
 
   function actualizar(dt, sinMovimiento) {
